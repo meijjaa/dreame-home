@@ -1,0 +1,232 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dreamehome account",
+        "description": "Log in with the email and password of your Dreamehome app.",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "region": "Region"
+        },
+        "data_description": {
+          "region": "The server region chosen in the Dreamehome app (Europe for the Netherlands)."
+        }
+      },
+      "device": {
+        "title": "Choose device",
+        "data": {
+          "did": "Device"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "Enter the password for {username}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email or password.",
+      "cannot_connect": "Could not reach the Dreame cloud."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "no_devices": "No robot vacuums found on this account.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "selector": {
+    "region": {
+      "options": {
+        "eu": "Europe",
+        "us": "United States",
+        "cn": "China",
+        "sg": "Singapore / Asia",
+        "ru": "Russia",
+        "kr": "South Korea"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "state": {
+        "name": "State",
+        "state": {
+          "sweeping": "Sweeping",
+          "idle": "Idle",
+          "paused": "Paused",
+          "error": "Error",
+          "returning": "Returning",
+          "charging": "Charging",
+          "mopping": "Mopping",
+          "drying": "Drying",
+          "washing": "Washing",
+          "returning_to_wash": "Returning to wash",
+          "building": "Mapping",
+          "sweeping_and_mopping": "Sweeping and mopping",
+          "charging_completed": "Charging completed",
+          "upgrading": "Upgrading",
+          "clean_summon": "Clean summon",
+          "station_reset": "Station reset",
+          "returning_install_mop": "Returning to install mop",
+          "returning_remove_mop": "Returning to remove mop",
+          "water_check": "Water check",
+          "clean_add_water": "Adding water",
+          "washing_paused": "Washing paused",
+          "auto_emptying": "Auto emptying",
+          "remote_control": "Remote control",
+          "smart_charging": "Smart charging",
+          "second_cleaning": "Second cleaning",
+          "human_following": "Following",
+          "spot_cleaning": "Spot cleaning",
+          "returning_auto_empty": "Returning to empty",
+          "waiting_for_task": "Waiting for task",
+          "station_cleaning": "Station cleaning",
+          "returning_to_drain": "Returning to drain",
+          "draining": "Draining",
+          "auto_water_draining": "Auto draining",
+          "emptying": "Emptying",
+          "dust_bag_drying": "Dust bag drying",
+          "dust_bag_drying_paused": "Dust bag drying paused",
+          "heading_to_extra_cleaning": "Heading to extra cleaning",
+          "extra_cleaning": "Extra cleaning",
+          "shortcut": "Shortcut",
+          "monitoring": "Monitoring",
+          "monitoring_paused": "Monitoring paused"
+        }
+      },
+      "error": {
+        "name": "Error code"
+      },
+      "cleaning_time": {
+        "name": "Cleaning time"
+      },
+      "cleaned_area": {
+        "name": "Cleaned area"
+      },
+      "main_brush_left": {
+        "name": "Main brush left"
+      },
+      "side_brush_left": {
+        "name": "Side brush left"
+      },
+      "filter_left": {
+        "name": "Filter left"
+      }
+    },
+    "select": {
+      "suction_level": {
+        "name": "Suction level",
+        "state": {
+          "quiet": "Quiet",
+          "standard": "Standard",
+          "strong": "Strong",
+          "turbo": "Turbo"
+        }
+      },
+      "water_volume": {
+        "name": "Water volume",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "cleaning_mode": {
+        "name": "Cleaning mode",
+        "state": {
+          "sweeping": "Sweeping",
+          "mopping": "Mopping",
+          "sweeping_and_mopping": "Sweeping and mopping",
+          "mopping_after_sweeping": "Mopping after sweeping"
+        }
+      },
+      "floor": {
+        "name": "Floor"
+      },
+      "room": {
+        "name": "Room"
+      }
+    },
+    "button": {
+      "clear_warning": {
+        "name": "Clear warning"
+      },
+      "clean_floor": {
+        "name": "Clean {floor}"
+      },
+      "clean_room": {
+        "name": "Clean room"
+      }
+    },
+    "binary_sensor": {
+      "live_map_active": {
+        "name": "Live map active"
+      },
+      "realtime": {
+        "name": "Realtime connection"
+      }
+    },
+    "image": {
+      "live_map": {
+        "name": "Map"
+      },
+      "last_cleaning_map": {
+        "name": "Last cleaning"
+      },
+      "floor_map": {
+        "name": "Map {floor}"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "quiet": "Quiet",
+              "standard": "Standard",
+              "strong": "Strong",
+              "turbo": "Turbo"
+            }
+          }
+        }
+      }
+    }
+  },
+  "services": {
+    "clean_floor": {
+      "name": "Clean floor",
+      "description": "Switch to a floor (saved map) and start the default cleaning configured for it in the Dreamehome app.",
+      "fields": {
+        "floor": {
+          "name": "Floor",
+          "description": "Floor name or map id."
+        }
+      }
+    },
+    "clean_rooms": {
+      "name": "Clean rooms",
+      "description": "Clean one or more rooms by their segment id.",
+      "fields": {
+        "rooms": {
+          "name": "Rooms",
+          "description": "List of room (segment) ids, e.g. [1, 3]."
+        },
+        "repeats": {
+          "name": "Repeats",
+          "description": "Number of passes per room."
+        },
+        "suction_level": {
+          "name": "Suction level",
+          "description": "Suction level for these rooms."
+        },
+        "water_volume": {
+          "name": "Water volume",
+          "description": "Water volume (1-3) for these rooms."
+        }
+      }
+    }
+  }
+}

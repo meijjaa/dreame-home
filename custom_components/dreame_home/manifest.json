@@ -1,0 +1,12 @@
+{
+  "domain": "dreame_home",
+  "name": "Dreame Home",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/meijjaa/dreame-home",
+  "issue_tracker": "https://github.com/meijjaa/dreame-home/issues",
+  "integration_type": "device",
+  "iot_class": "cloud_push",
+  "requirements": ["paho-mqtt>=2.0"],
+  "version": "0.2.0"
+}

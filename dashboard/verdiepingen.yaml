@@ -1,0 +1,87 @@
+# Dreame verdiepingen-kaart
+#
+# Variant A (aanbevolen): automatisch alle verdiepingen, ook nieuwe.
+#   Vereist de frontend-kaart "auto-entities" (HACS -> Frontend -> auto-entities).
+# Variant B: zonder extra kaarten, entity-id's zelf invullen.
+#
+# Toevoegen: Dashboard -> potlood -> + Kaart toevoegen -> "Handmatig" -> plak één variant.
+# Ingevuld voor vacuum.woonkamer_l40_ultra_ae. Andere robot? Vervang "woonkamer_l40_ultra_ae" overal.
+# Opzoeken: Ontwikkelhulpmiddelen -> Toestanden -> filter op "vacuum." en "image.".
+# (Stond HA in het Engels bij het toevoegen, dan heten de kaarten ..._map en ..._last_cleaning.)
+
+# ---------------------------------------------------------------- Variant A
+type: vertical-stack
+cards:
+  # Eén kaartplek: live kaart tijdens het schoonmaken, anders de laatste schoonmaak.
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: binary_sensor.woonkamer_l40_ultra_ae_live_kaart_actief
+        state: "on"
+    card:
+      type: picture-entity
+      entity: image.woonkamer_l40_ultra_ae_kaart
+      show_name: false
+      show_state: false
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: binary_sensor.woonkamer_l40_ultra_ae_live_kaart_actief
+        state_not: "on"
+    card:
+      type: picture-entity
+      entity: image.woonkamer_l40_ultra_ae_laatste_schoonmaak
+      name: Laatste schoonmaak
+      show_state: false
+  - type: tile
+    entity: vacuum.woonkamer_l40_ultra_ae
+    features:
+      - type: vacuum-commands
+        commands: [start_pause, stop, return_home, locate]
+  - type: entities
+    title: Kamer schoonmaken
+    show_header_toggle: false
+    entities:
+      - entity: select.woonkamer_l40_ultra_ae_kamer
+        name: Kamer
+      - entity: button.woonkamer_l40_ultra_ae_kamer_schoonmaken
+        name: Schoonmaken
+        action_name: Start
+  - type: custom:auto-entities
+    card:
+      type: entities
+      title: Verdieping schoonmaken
+      show_header_toggle: false
+    # Alleen de naam van de verdieping tonen (zonder de lange apparaatnaam ervoor).
+    filter:
+      template: |
+        {% for e in integration_entities('dreame_home')
+             if e.startswith('button.') and state_attr(e, 'dreame_action') == 'clean_floor' -%}
+          {{ {'entity': e, 'name': state_attr(e, 'floor'), 'icon': 'mdi:floor-plan',
+              'action_name': 'Start', 'secondary_info': 'last-changed'} }},
+        {%- endfor %}
+    sort:
+      method: attribute
+      attribute: floor_id
+      numeric: true
+    show_empty: false
+
+# ---------------------------------------------------------------- Variant B
+# type: vertical-stack
+# cards:
+#   - type: tile
+#     entity: vacuum.woonkamer_l40_ultra_ae
+#     features:
+#       - type: vacuum-commands
+#         commands: [start_pause, stop, return_home, locate]
+#   - type: entities
+#     title: Verdieping schoonmaken
+#     show_header_toggle: false
+#     entities:
+#       - entity: button.woonkamer_l40_ultra_ae_schoonmaken_beneden
+#         name: Beneden
+#         action_name: Start
+#       - entity: button.woonkamer_l40_ultra_ae_schoonmaken_boven
+#         name: Boven
+#         action_name: Start
+#       - entity: select.woonkamer_l40_ultra_ae_verdieping
