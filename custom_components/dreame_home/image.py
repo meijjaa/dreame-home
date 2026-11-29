@@ -72,7 +72,8 @@ class _DreameMapImage(DreameEntity, ImageEntity):
 
 
 class DreameLiveMapImage(_DreameMapImage):
-    """Live map with robot position and path. Empty when no live data (never stale data)."""
+    """Live map with robot position and path. Without live data (never stale data) it shows the
+    saved map of the current floor, but only after a floor switch (coordinator.floor_map)."""
 
     _attr_translation_key = "live_map"
     _placeholder = LIVE_PLACEHOLDER
@@ -84,12 +85,16 @@ class DreameLiveMapImage(_DreameMapImage):
         live = self.coordinator.live_map
         if live and live.grid:
             return live.grid, self._room_names(live.rooms), live.active_rooms
+        floor = self.coordinator.floor_map
+        if floor:
+            return floor.grid, floor.rooms, []
         return None, {}, []
 
     @property
     def extra_state_attributes(self) -> dict:
         live = self.coordinator.live_map
         return {
+            "source": "live" if live else ("floor" if self._current()[0] is not None else None),
             "updated": self.coordinator.live_map_updated if live else None,
             "error": self.coordinator.live_map_error,
             "realtime": self.coordinator.push_connected,

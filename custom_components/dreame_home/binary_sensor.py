@@ -19,7 +19,8 @@ async def async_setup_entry(
 
 
 class DreameLiveMapActive(DreameEntity, BinarySensorEntity):
-    """On while the live map shows current data (robot cleaning); use it to switch map cards."""
+    """On while the live map image has something to show: live data, or the saved map of the
+    current floor after a floor switch. Off: show the last cleaning. Use it to switch map cards."""
 
     _attr_translation_key = "live_map_active"
     _attr_icon = "mdi:map-marker-path"
@@ -30,7 +31,7 @@ class DreameLiveMapActive(DreameEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         live = self.coordinator.live_map
-        return bool(live and live.grid)
+        return bool((live and live.grid) or self.coordinator.floor_map)
 
 
 class DreameRealtimeConnection(DreameEntity, BinarySensorEntity):

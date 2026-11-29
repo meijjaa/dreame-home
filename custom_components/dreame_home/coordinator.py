@@ -85,6 +85,8 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
         self.last_cleaning: MapFrame | None = None
         self.last_cleaning_updated: datetime | None = None
         self.selected_room: int | None = None  # room chosen in the room select (current floor)
+        # Set by a floor switch without cleaning; the next cleaning result clears it again.
+        self.floor_switched = False
         self._last_cleaning_object: str | None = None
         self._last_cleaning_check = float("-inf")
 
@@ -141,7 +143,19 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
 
     @property
     def live_map(self) -> MapFrame | None:
-        return self.tracker.frame
+        """The live frame, or None while it has no map content: right after a floor switch the
+        robot answers with an empty grid until it has loaded the new floor."""
+        frame = self.tracker.frame
+        if frame and frame.grid and any(frame.grid.pixels):
+            return frame
+        return None
+
+    @property
+    def floor_map(self) -> Floor | None:
+        """Saved map to show instead of an empty live map: only after a floor switch without
+        cleaning, until the next cleaning result (until then the last cleaning is shown)."""
+        floor = self.current_floor
+        return floor if self.floor_switched and floor and floor.grid else None
 
     @property
     def live_map_error(self) -> str | None:
@@ -220,6 +234,7 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
             frame.grid.robot = None  # robot is back at the dock; the path is what matters
             self.last_cleaning = frame
             self.last_cleaning_updated = dt_util.utcnow()
+            self.floor_switched = False  # a new cleaning result beats the saved floor map
 
     async def _async_update_map_list(self, value: Any, force: bool = False) -> None:
         """Re-download the floor list only when the MAP_LIST property changed."""
@@ -260,6 +275,7 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
                     self._map_list_value = None  # force refresh of the floor list
             else:
                 self.map_list = await switch_floor(self.client, self.device, map_id)
+            self.floor_switched = not start
         except DreameError as err:
             raise HomeAssistantError(f"Floor switch failed: {err}") from err
         finally:
