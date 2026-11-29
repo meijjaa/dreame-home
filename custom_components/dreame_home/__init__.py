@@ -37,6 +37,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DreameConfigEntry) -> bo
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
 
+    # The select and button platforms only create floor entities when floors are known right now.
+    coordinator.floors_at_setup = set(coordinator.floors)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Realtime status and live map; polling keeps working when MQTT is unavailable.
     await coordinator.async_start_push()

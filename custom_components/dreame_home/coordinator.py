@@ -74,6 +74,7 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
         self.client = client
         self.device = device
         self.map_list: MapList | None = None
+        self.floors_at_setup: set[int] | None = None  # floors the entities were built from; set by setup
         self._map_list_value: Any = None
         self._floor_busy = False
         self.tracker = LiveMapTracker(client, device, self._async_live_map_changed)
@@ -230,10 +231,14 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
             _LOGGER.warning("Could not load floor list: %s", err)
             return
         self._map_list_value = value
-        old_ids = set(self.floors)
         self.map_list = map_list
-        if old_ids and set(self.floors) != old_ids:
-            _LOGGER.info("Floors changed (%s -> %s), reloading", sorted(old_ids), sorted(self.floors))
+        # Floor entities are only created at platform setup, so compare with the floors they were
+        # built from. That also covers a floor list that failed to load at startup (e.g. a DNS
+        # timeout): the entities were then skipped and need a reload once the list arrives.
+        built_from = self.floors_at_setup
+        if built_from is not None and set(self.floors) != built_from:
+            _LOGGER.info("Floors changed (%s -> %s), reloading", sorted(built_from), sorted(self.floors))
+            self.floors_at_setup = set(self.floors)  # schedule the reload only once
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
 
     def floor_by_name_or_id(self, floor: str | int) -> Floor:
