@@ -264,6 +264,10 @@ class DreameCoordinator(DataUpdateCoordinator[dict[tuple[int, int], Any]]):
             raise HomeAssistantError(f"Floor switch failed: {err}") from err
         finally:
             self._floor_busy = False
+        # Room ids are per floor: a selection from the previous floor could point at another room.
+        if self.selected_room not in self.current_rooms:
+            self.selected_room = None
+        self.async_update_listeners()  # room select shows the new floor's rooms right away
         await self.async_request_refresh()
 
     def _persist_refresh_token(self) -> None:

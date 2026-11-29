@@ -52,6 +52,11 @@ cards:
       type: entities
       title: Verdieping schoonmaken
       show_header_toggle: false
+    # Dropdown: wisselt alleen van verdieping (zonder schoonmaken); de kamerlijst volgt mee.
+    entities:
+      - entity: select.woonkamer_l40_ultra_ae_verdieping
+        name: Verdieping
+        icon: mdi:layers
     # Alleen de naam van de verdieping tonen (zonder de lange apparaatnaam ervoor).
     filter:
       template: |
