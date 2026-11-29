@@ -12,6 +12,42 @@
 # ---------------------------------------------------------------- Variant A
 type: vertical-stack
 cards:
+  - type: tile
+    entity: vacuum.woonkamer_l40_ultra_ae
+    features:
+      - type: vacuum-commands
+        commands: [start_pause, stop, return_home, locate]
+  - type: entities
+    title: Kamer schoonmaken
+    show_header_toggle: false
+    entities:
+      # Wisselt alleen van verdieping (zonder schoonmaken); de kamerlijst hieronder volgt mee.
+      - entity: select.woonkamer_l40_ultra_ae_verdieping
+        name: Verdieping
+        icon: mdi:layers
+      - entity: select.woonkamer_l40_ultra_ae_kamer
+        name: Kamer
+      - entity: button.woonkamer_l40_ultra_ae_kamer_schoonmaken
+        name: Schoonmaken
+        action_name: Start
+  - type: custom:auto-entities
+    card:
+      type: entities
+      title: Verdieping schoonmaken
+      show_header_toggle: false
+    # Alleen de naam van de verdieping tonen (zonder de lange apparaatnaam ervoor).
+    filter:
+      template: |
+        {% for e in integration_entities('dreame_home')
+             if e.startswith('button.') and state_attr(e, 'dreame_action') == 'clean_floor' -%}
+          {{ {'entity': e, 'name': state_attr(e, 'floor'), 'icon': 'mdi:floor-plan',
+              'action_name': 'Start', 'secondary_info': 'last-changed'} }},
+        {%- endfor %}
+    sort:
+      method: attribute
+      attribute: floor_id
+      numeric: true
+    show_empty: false
   # Eén kaartplek: live kaart tijdens het schoonmaken, anders de laatste schoonmaak.
   - type: conditional
     conditions:
@@ -33,43 +69,6 @@ cards:
       entity: image.woonkamer_l40_ultra_ae_laatste_schoonmaak
       name: Laatste schoonmaak
       show_state: false
-  - type: tile
-    entity: vacuum.woonkamer_l40_ultra_ae
-    features:
-      - type: vacuum-commands
-        commands: [start_pause, stop, return_home, locate]
-  - type: entities
-    title: Kamer schoonmaken
-    show_header_toggle: false
-    entities:
-      - entity: select.woonkamer_l40_ultra_ae_kamer
-        name: Kamer
-      - entity: button.woonkamer_l40_ultra_ae_kamer_schoonmaken
-        name: Schoonmaken
-        action_name: Start
-  - type: custom:auto-entities
-    card:
-      type: entities
-      title: Verdieping schoonmaken
-      show_header_toggle: false
-    # Dropdown: wisselt alleen van verdieping (zonder schoonmaken); de kamerlijst volgt mee.
-    entities:
-      - entity: select.woonkamer_l40_ultra_ae_verdieping
-        name: Verdieping
-        icon: mdi:layers
-    # Alleen de naam van de verdieping tonen (zonder de lange apparaatnaam ervoor).
-    filter:
-      template: |
-        {% for e in integration_entities('dreame_home')
-             if e.startswith('button.') and state_attr(e, 'dreame_action') == 'clean_floor' -%}
-          {{ {'entity': e, 'name': state_attr(e, 'floor'), 'icon': 'mdi:floor-plan',
-              'action_name': 'Start', 'secondary_info': 'last-changed'} }},
-        {%- endfor %}
-    sort:
-      method: attribute
-      attribute: floor_id
-      numeric: true
-    show_empty: false
 
 # ---------------------------------------------------------------- Variant B
 # type: vertical-stack
